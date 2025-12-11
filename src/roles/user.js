@@ -45,29 +45,36 @@ async function loadBorrowedBooks() {
   returnedCount = 0;
   borrowedCount = 0;
   
-
+  // Safety check for unlogged user
   if (!user) {
-    container.innerHTML = "<p>❌ You must be logged in to see your borrowed books.</p>";
-    return;
+      container.innerHTML = "<p>❌ You must be logged in to see your borrowed books.</p>";
+      // 💡 CRITICAL: Ensure displays show 0 when login fails or data isn't processed
+      borrowedDisplay.textContent = '0';
+      returnedDisplay.textContent = '0';
+      return;
   }
 
   const { data, error } = await getBorrowedBooks(user.id);
 
   if (error) {
     container.innerHTML = `<p>Error: ${error.message}</p>`;
+    // 💡 Set to 0 on error too
+    borrowedDisplay.textContent = '0';
+    returnedDisplay.textContent = '0';
     return;
   }
 
   if (!data || data.length === 0) {
     container.innerHTML = "<p>You have no borrowed books.</p>";
+    // 💡 CRITICAL FIX: Update display here when no books are found
+    borrowedDisplay.textContent = '0';
+    returnedDisplay.textContent = '0';
     return;
   }
 
   container.innerHTML = ""; // clear loading text
 
   data.forEach(record => {
-
-   
     if (record.status === "returned"){
       returnedCount += 1;
     }
@@ -75,11 +82,6 @@ async function loadBorrowedBooks() {
     if(record.status === "borrowed"){
       borrowedCount += 1; 
     }
-    
-    
-
-    returnedDisplay.innerText = `${returnedCount}`;
-    borrowedDisplay.innerText = `${borrowedCount}`;
 
     const card = document.createElement("div");
     card.className = "borrow-card";
@@ -107,14 +109,18 @@ async function loadBorrowedBooks() {
         const {error } = await returnBook(transactionId,bookId);
 
         if (error) {
-          alert("❌ Failed to return: " + error);
-        } else {
-          alert("✅ Returned successfully!");
-          loadBorrowedBooks(); // refresh UI
-        }
+          alert("❌ Failed to return: " + error);
+        } else {
+          alert("✅ Returned successfully!");
+          loadBorrowedBooks(); // <-- This should refresh the UI!
+        }
       });
     }
   });
+
+
+  borrowedDisplay.textContent = `${borrowedCount}`;
+  returnedDisplay.textContent = `${returnedCount}`;
 }
 
 

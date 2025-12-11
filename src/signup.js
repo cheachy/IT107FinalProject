@@ -20,6 +20,25 @@ document.getElementById("signup-form").addEventListener("submit", async (e) => {
   showConfirmationPopup(email);
 });
 
+function displayNotification(isSuccess, message) {
+    const notification = document.getElementById("signup-error-notification");
+    const errorMessage = document.getElementById("signup-error-message");
+
+    if (notification && errorMessage) {
+        // Reset state
+        notification.classList.add("hidden");
+        notification.classList.remove("success", "error");
+        errorMessage.textContent = "";
+
+        // Set new state
+        if (message) {
+            notification.classList.remove("hidden");
+            notification.classList.add(isSuccess ? "success" : "error");
+            errorMessage.textContent = message;
+        }
+    }
+}
+
 function showConfirmationPopup(email) {
   const confirmationOverlay = document.getElementById("confirmation-overlay");
   const confirmationText = document.getElementById("confirmation");
@@ -76,14 +95,20 @@ async function proceedWithSignup() {
       errorMessage.textContent = "";
     }
   }
+  console.log("Attempting sign up with data:", { email, password, role, first_name, last_name, nick_name });
   
   const { data, error } = await signUp(email, password, role, first_name, last_name, nick_name);
 
   if (error || !data) {
-    if (errorNotification && errorMessage) {
-      errorMessage.textContent = "You are already registered. Please sign in to your account.";
-      errorNotification.classList.remove("hidden");
-    }
+    // Log the full error object for maximum detail
+    console.error("Supabase Signup Error:", error); 
+    
+    // Use the error message returned from the server
+    const errorMessage = error.message || "An unknown error occurred."; 
+
+    // 💡 Check the error.message here for validation hints!
+    // It might say: "Email not valid" or "Password too short"
+    displayNotification(false, `Signup failed: ${errorMessage}`); 
   } else {
     if (errorNotification && errorMessage) {
       errorNotification.classList.add("success");

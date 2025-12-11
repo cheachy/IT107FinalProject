@@ -67,6 +67,12 @@ body {
     padding: 0; 
 }
 
+#loading-message {
+    text-align: center;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
 .book-card {
     background-color: var(--card-bg);
     padding: 20px;

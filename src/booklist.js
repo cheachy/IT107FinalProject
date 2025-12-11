@@ -8,17 +8,18 @@ async function loadBooks () {
     if(error) {
         console.error("Error fetching books: ", error.message);
         bookContainer.innerHTML = `<p>Failed to load books: ${error.message}</p>`;
+        return;
     }
 
     if(!data || data.length === 0){
-        bookContainer.innerHTML = "<p>No books to display.</p>";
+        bookContainer.innerHTML = "<p id=loading-message >No books to display.</p>";
+        return;
     }
 
     bookContainer.innerHTML = "";
 
     data.forEach(book => {
         const card = document.createElement("div");
-
         card.className = "book-card";
 
         card.innerHTML = `
@@ -56,6 +57,8 @@ async function loadBooks () {
             });
             
     });
+
+
 }
 
 loadBooks();
