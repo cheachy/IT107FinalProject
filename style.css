@@ -1,0 +1,194 @@
+/* Import Poppins Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    /* Color Palette */
+    --text-color: #01020b;
+    --bg-color: #f0f3fe;
+    
+    --primary-color: #1172f2;
+    --primary-gradient: linear-gradient(135deg, #1172f2, #4ea0ff);
+    
+    --secondary-color: #ff6d06;
+    --secondary-gradient: linear-gradient(135deg, #ff6d06, #ff954a);
+    
+    --accent-color: #ffcd08;
+    --accent-gradient: linear-gradient(135deg, #ffcd08, #ffd740);
+    
+    --white: #ffffff;
+
+    /* Styling Variables */
+    --border-thick: 2px solid var(--text-color);
+    --radius: 16px;
+    --hard-shadow: 5px 5px 0px var(--text-color);
+    --hard-shadow-hover: 8px 8px 0px var(--text-color);
+    --hard-shadow-active: 2px 2px 0px var(--text-color);
+    --transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+body {
+    /* Updated Typography */
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-color);
+    margin: 0;
+    font-weight: 500;
+    min-height: 100vh;
+    overflow-x: hidden;
+    
+    /* Base Gradient */
+    background: linear-gradient(-45deg, #f0f3fe, #e1e9ff, #fff8e8, #f0f3fe);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    position: relative;
+}
+
+/* Hide Scrollbar Globally if necessary */
+body::-webkit-scrollbar { display: none; }
+body { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* --- Background Moving Shapes --- */
+body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    z-index: -1;
+    animation: floatShape 20s infinite alternate;
+}
+
+body::before {
+    width: 400px; height: 400px;
+    background: rgba(255, 205, 8, 0.4);
+    top: -100px; left: -100px;
+}
+
+body::after {
+    width: 500px; height: 500px;
+    background: rgba(17, 114, 242, 0.2);
+    bottom: -100px; right: -100px;
+    animation-delay: -10s;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes floatShape {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(50px, 100px) rotate(20deg); }
+}
+
+/* --- Login Page --- */
+.login-page {
+    display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    background-image: radial-gradient(rgba(1, 2, 11, 0.1) 2px, transparent 2px);
+    background-size: 30px 30px;
+}
+
+.login-card, .signup-card {
+    background-color: var(--white); padding: 45px;
+    border-radius: var(--radius); border: var(--border-thick);
+    box-shadow: var(--hard-shadow); text-align: center;
+    width: 400px; position: relative;
+    animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 10;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card-header h2 { font-weight: 800; margin-bottom: 10px; font-size: 2rem; }
+
+.login-icon, .signup-icon {
+    font-size: 60px; color: var(--primary-color);
+    filter: drop-shadow(3px 3px 0px rgba(0,0,0,0.2));
+    margin-bottom: 15px; transition: transform 0.3s;
+}
+
+.login-card:hover .login-icon { transform: rotate(-10deg) scale(1.1); }
+
+/* --- Inputs --- */
+.input-group { margin-bottom: 25px; text-align: left; }
+.input-group label {
+    display: block; margin-bottom: 8px; font-weight: 700;
+    font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.input-group input, .input-group select {
+    width: 100%; padding: 14px; border: var(--border-thick);
+    border-radius: 10px; background-color: #f9fbff;
+    font-size: 1rem; color: var(--text-color); font-family: 'Poppins', sans-serif;
+    transition: var(--transition); box-sizing: border-box;
+    box-shadow: 2px 2px 0px rgba(1, 2, 11, 0.1);
+}
+.input-group input:focus, .input-group select:focus {
+    outline: none; background-color: var(--white);
+    box-shadow: 4px 4px 0px var(--primary-color);
+    transform: translate(-2px, -2px);
+}
+
+/* --- Buttons --- */
+button {
+    width: 100%; padding: 16px;
+    background: var(--primary-gradient); color: var(--white);
+    border: var(--border-thick); border-radius: var(--radius);
+    font-size: 16px; font-weight: 800; cursor: pointer;
+    box-shadow: var(--hard-shadow); transition: var(--transition);
+    text-transform: uppercase; letter-spacing: 1px; margin-top: 10px;
+    font-family: 'Poppins', sans-serif;
+}
+
+button:hover {
+    transform: translate(-3px, -3px); box-shadow: var(--hard-shadow-hover);
+    background: var(--secondary-gradient); border-color: var(--text-color);
+}
+button:active {
+    transform: translate(2px, 2px); box-shadow: var(--hard-shadow-active);
+}
+
+/* Links */
+a {
+    color: var(--primary-color); font-weight: 700; text-decoration: none;
+    border-bottom: 2px solid transparent; transition: 0.2s;
+}
+a:hover {
+    color: var(--secondary-color); border-bottom: 2px solid var(--secondary-color);
+}
+
+.hidden { display: none !important; }
+
+/* Notifications & Modal */
+.error-notification {
+    background-color: #ffe6e6; border: var(--border-thick);
+    color: #d63031; padding: 12px; border-radius: 10px;
+    margin-bottom: 20px; font-weight: bold;
+    box-shadow: 3px 3px 0px var(--text-color);
+}
+
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(1, 2, 11, 0.7); backdrop-filter: blur(4px);
+    display: flex; justify-content: center; align-items: center; z-index: 1000;
+}
+
+.confirmation-card {
+    background: var(--white); padding: 30px; border-radius: var(--radius);
+    border: var(--border-thick); box-shadow: 10px 10px 0px var(--accent-color);
+    text-align: center; width: 350px;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.confirmation-card button { width: 40%; margin: 0 5px; padding: 12px; }
+.confirmation-card button[type="no"] {
+    background: var(--white); color: var(--text-color);
+    box-shadow: 4px 4px 0px var(--text-color);
+}
+.confirmation-card button[type="no"]:hover { background: #e0e0e0; }
+
+@keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
