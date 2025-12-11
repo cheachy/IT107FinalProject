@@ -17,7 +17,6 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
   if (passwordErrorEl) passwordErrorEl.classList.add("hidden");
   if (credentialsErrorEl) credentialsErrorEl.classList.add("hidden");
 
-
   const { data, error } = await signIn(user, password, role);
 
   if (error) {
@@ -43,6 +42,8 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
       }
     }
   } else {
-    window.location.href = `${data.role}.html?email=${encodeURIComponent(data.email)}&role=${data.role}`;
+    
+    // The next page will load the user data automatically.
+    window.location.href = `${data.role}.html`;
   }
 });

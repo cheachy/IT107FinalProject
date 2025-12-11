@@ -33,7 +33,7 @@ logoutBtn.addEventListener("click", async () => {
   if (error) {
     alert("Failed to log out: " + (error.message || error));
   } else {
-    window.location.href = "login.html";
+    window.location.href = "/";
   }
 });
 
