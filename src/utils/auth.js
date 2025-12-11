@@ -1,30 +1,45 @@
 import { supabase } from "../lib/supabaseClient.js";
 
 export async function signIn(email, password, role) {
+  // Validate inputs
+  if (!email || typeof email !== 'string' || email.trim().length === 0) {
+    return { data: null, error: { message: "Email is required." } };
+  }
+
+  if (!password || typeof password !== 'string' || password.length === 0) {
+    return { data: null, error: { message: "Password is required." } };
+  }
+
+  if (!role || (role !== 'user' && role !== 'admin')) {
+    return { data: null, error: { message: "Invalid role." } };
+  }
+
+  // Sanitize email
+  const sanitizedEmail = email.trim().toLowerCase();
+
   // 1. Authenticate with Supabase Auth
   const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-    email: email,   // 👈 here "user" must be an email
+    email: sanitizedEmail,
     password,
-
   });
 
   if (authError) {
     return { data: null, error: { message: "Invalid email or password." } };
   }
+
   // 2. Look up the profile in user_login
   const { data: userRow, error: userError } = await supabase
     .from("user_login")
     .select("*")
     .eq("id", authData.user.id) // linked to auth.users.id
-    .eq("role",role)
+    .eq("role", role)
     .maybeSingle();
 
   if (userError || !userRow) {
     return { data: null, error: { message: "Invalid credentials." } };
   }
 
-
-  // 4. Save to localStorage
+  // 3. Save to localStorage (user data is already sanitized from database)
   localStorage.setItem("user", JSON.stringify(userRow));
 
   return { data: userRow, error: null };

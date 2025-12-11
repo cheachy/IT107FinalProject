@@ -1,4 +1,6 @@
 import { borrowBook, getBooks } from "./utils/book.js";
+import { sanitizeHTML } from "./utils/security.js";
+import { requireAuth } from "./utils/authGuard.js";
 
 const bookContainer = document.getElementById("booksContainer");
 
@@ -21,30 +23,53 @@ async function loadBooks () {
 
         card.className = "book-card";
 
-        card.innerHTML = `
-            <h3>${book.title}</h3>
-            <p><strong>Author:</strong> ${book.author}</p>
-            <p><strong>Description:</strong> ${book.description}</p>
-            <p><strong>Published:</strong> ${book.p_date}</p>
-            <p><strong>Quantity:</strong> ${book.available_copies}</p>
-            <p><strong>Status:</strong> ${book.status}</p>
-            <button class="rent-btn" ${book.available_copies <= 0 ? "disabled" : ""}>
-                ${book.available_copies > 0 ? "Borrow" : "Not Available"}
-            </button>`
+        // Create elements safely to prevent XSS
+        const titleEl = document.createElement("h3");
+        titleEl.textContent = book.title;
+        
+        const authorEl = document.createElement("p");
+        authorEl.innerHTML = `<strong>Author:</strong> ${sanitizeHTML(book.author || '')}`;
+        
+        const descEl = document.createElement("p");
+        descEl.innerHTML = `<strong>Description:</strong> ${sanitizeHTML(book.description || '')}`;
+        
+        const dateEl = document.createElement("p");
+        dateEl.innerHTML = `<strong>Published:</strong> ${sanitizeHTML(book.p_date || '')}`;
+        
+        const qtyEl = document.createElement("p");
+        qtyEl.innerHTML = `<strong>Quantity:</strong> ${book.available_copies || 0}`;
+        
+        const statusEl = document.createElement("p");
+        statusEl.innerHTML = `<strong>Status:</strong> ${sanitizeHTML(book.status || '')}`;
+        
+        const rentBtn = document.createElement("button");
+        rentBtn.className = "rent-btn";
+        rentBtn.textContent = book.available_copies > 0 ? "Borrow" : "Not Available";
+        if (book.available_copies <= 0) {
+          rentBtn.disabled = true;
+        }
+        
+        card.appendChild(titleEl);
+        card.appendChild(authorEl);
+        card.appendChild(descEl);
+        card.appendChild(dateEl);
+        card.appendChild(qtyEl);
+        card.appendChild(statusEl);
+        card.appendChild(rentBtn);
 
             bookContainer.appendChild(card);
 
-            const rentBtn = card.querySelector(".rent-btn");
             rentBtn.addEventListener("click", async () => {
-            const user = JSON.parse(localStorage.getItem("user"));
-            const userId = user?.id;
+            // Verify authentication server-side
+            const user = await requireAuth();
 
-            if (!userId) {
+            if (!user) {
                 alert("❌ You must be logged in to borrow a book.");
+                window.location.href = "index.html";
                 return;
             }
 
-            const { error: borrowError } = await borrowBook(book.id, userId);
+            const { error: borrowError } = await borrowBook(book.id, user.id);
 
             if (borrowError) {
                 alert("❌ Could not borrow book: " + borrowError);

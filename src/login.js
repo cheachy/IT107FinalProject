@@ -1,4 +1,5 @@
 import { signIn } from "./utils/auth.js";
+import { checkRateLimit } from "./utils/rateLimit.js";
 
 document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -6,6 +7,19 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
   const user = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const role = document.getElementById("role").value;
+  
+  // Check rate limit
+  const rateLimit = checkRateLimit(user);
+  if (!rateLimit.allowed) {
+    const errorNotificationEl = document.getElementById("error-notification");
+    const usernameErrorEl = document.getElementById("username-error");
+    if (errorNotificationEl) errorNotificationEl.classList.remove("hidden");
+    if (usernameErrorEl) {
+      usernameErrorEl.textContent = `Too many login attempts. Please try again in ${Math.ceil(rateLimit.retryAfter / 60)} minutes.`;
+      usernameErrorEl.classList.remove("hidden");
+    }
+    return;
+  }
   const errorNotificationEl = document.getElementById("error-notification");
   const usernameErrorEl = document.getElementById("username-error");
   const passwordErrorEl = document.getElementById("password-error");
@@ -43,6 +57,11 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
       }
     }
   } else {
-    window.location.href = `${data.role}.html?email=${encodeURIComponent(data.email)}&role=${data.role}`;
+    // Reset rate limit on successful login
+    const { resetRateLimit } = await import("./utils/rateLimit.js");
+    resetRateLimit(user);
+    
+    // Remove sensitive data from URL - role is already in localStorage
+    window.location.href = `${data.role}.html`;
   }
 });

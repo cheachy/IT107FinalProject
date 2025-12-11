@@ -64,6 +64,73 @@ function handleConfirmationNo() {
 async function proceedWithSignup() {
   const { email, password, role, first_name, last_name, nick_name } = formData;
   
+  // Import validation functions
+  const { validateEmail, validatePassword, sanitizeInput } = await import("./utils/security.js");
+  
+  // Validate email format
+  if (!validateEmail(email)) {
+    const errorNotification = document.getElementById("signup-error-notification");
+    const errorMessage = document.getElementById("signup-error-message");
+    if (errorNotification && errorMessage) {
+      errorMessage.textContent = "Please enter a valid email address.";
+      errorNotification.classList.remove("hidden");
+    }
+    return;
+  }
+
+  // Validate password strength
+  const passwordValidation = validatePassword(password);
+  if (!passwordValidation.valid) {
+    const errorNotification = document.getElementById("signup-error-notification");
+    const errorMessage = document.getElementById("signup-error-message");
+    if (errorNotification && errorMessage) {
+      errorMessage.textContent = passwordValidation.message;
+      errorNotification.classList.remove("hidden");
+    }
+    return;
+  }
+
+  // Validate name fields
+  if (!first_name || first_name.trim().length < 1) {
+    const errorNotification = document.getElementById("signup-error-notification");
+    const errorMessage = document.getElementById("signup-error-message");
+    if (errorNotification && errorMessage) {
+      errorMessage.textContent = "First name is required.";
+      errorNotification.classList.remove("hidden");
+    }
+    return;
+  }
+
+  if (!last_name || last_name.trim().length < 1) {
+    const errorNotification = document.getElementById("signup-error-notification");
+    const errorMessage = document.getElementById("signup-error-message");
+    if (errorNotification && errorMessage) {
+      errorMessage.textContent = "Last name is required.";
+      errorNotification.classList.remove("hidden");
+    }
+    return;
+  }
+
+  if (!nick_name || nick_name.trim().length < 1) {
+    const errorNotification = document.getElementById("signup-error-notification");
+    const errorMessage = document.getElementById("signup-error-message");
+    if (errorNotification && errorMessage) {
+      errorMessage.textContent = "Nickname is required.";
+      errorNotification.classList.remove("hidden");
+    }
+    return;
+  }
+
+  // Sanitize inputs
+  const sanitizedData = {
+    email: email.trim().toLowerCase(),
+    password: password,
+    role: role,
+    first_name: sanitizeInput(first_name),
+    last_name: sanitizeInput(last_name),
+    nick_name: sanitizeInput(nick_name)
+  };
+  
   // Inline notification elements
   const errorNotification = document.getElementById("signup-error-notification");
   const errorMessage = document.getElementById("signup-error-message");
@@ -77,7 +144,14 @@ async function proceedWithSignup() {
     }
   }
   
-  const { data, error } = await signUp(email, password, role, first_name, last_name, nick_name);
+  const { data, error } = await signUp(
+    sanitizedData.email, 
+    sanitizedData.password, 
+    sanitizedData.role, 
+    sanitizedData.first_name, 
+    sanitizedData.last_name, 
+    sanitizedData.nick_name
+  );
 
   if (error || !data) {
     if (errorNotification && errorMessage) {
